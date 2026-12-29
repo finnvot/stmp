@@ -1,0 +1,417 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f5f2eb">
+  <title>STMP — Personal Stamp Collection</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@500;600&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet"
+    href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+
+  <link rel="stylesheet" href="styles.css">
+</head>
+
+<body>
+  <header class="topbar">
+    <a class="wordmark" href="#" onclick="showPage('collection');return false;">
+      STMP<span>.</span>
+    </a>
+
+    <nav class="main-nav">
+      <button class="nav-button active" data-page="collection">Collection</button>
+      <button class="nav-button" data-page="map">World map</button>
+      <button class="nav-button" data-page="create">Create</button>
+    </nav>
+
+    <div class="topbar-note">YOUR PERSONAL STAMP ARCHIVE</div>
+  </header>
+
+  <main>
+    <!-- COLLECTION -->
+    <section id="page-collection" class="page active">
+      <div class="page-heading">
+        <div>
+          <div class="eyebrow">YOUR PERSONAL ARCHIVE</div>
+          <h1>A collection<br><em>of moments.</em></h1>
+          <p class="intro">Small memories. Collected in one place.</p>
+        </div>
+
+        <button class="primary-button" onclick="startCreating()">
+          <span>＋</span> Create stamp
+        </button>
+      </div>
+
+      <div class="collection-toolbar">
+        <div class="collection-count">
+          <strong id="stamp-count">0</strong>
+          <span>STAMPS COLLECTED</span>
+        </div>
+
+        <div class="toolbar-controls">
+          <input id="collection-search" type="search"
+            placeholder="Search your collection…">
+
+          <select id="sort-select" aria-label="Sort collection">
+            <option value="newest">Newest first</option>
+            <option value="oldest">Oldest first</option>
+            <option value="name">Name A–Z</option>
+            <option value="location">Location</option>
+          </select>
+
+          <select id="category-filter" aria-label="Filter category">
+            <option value="">All categories</option>
+          </select>
+        </div>
+      </div>
+
+      <div id="collection-grid" class="stamp-grid"></div>
+
+      <div id="empty-state" class="empty-state">
+        <div class="empty-symbol">✳</div>
+        <h2>Your collection starts here.</h2>
+        <p>Turn your photographs into little pieces of memory.</p>
+        <button class="primary-button" onclick="startCreating()">
+          Create your first stamp
+        </button>
+      </div>
+    </section>
+
+    <!-- CREATE -->
+    <section id="page-create" class="page">
+      <div class="editor-heading">
+        <div>
+          <div class="eyebrow">THE STAMP STUDIO</div>
+          <h1>Create a <em>stamp.</em></h1>
+          <p class="intro">First the image. Then the story behind it.</p>
+        </div>
+        <button class="text-button" onclick="showPage('collection')">
+          ← Back to collection
+        </button>
+      </div>
+
+      <div class="step-indicator">
+        <div class="step active" id="step-indicator-1">
+          <span>01</span> IMAGE & DESIGN
+        </div>
+        <div class="step" id="step-indicator-2">
+          <span>02</span> DETAILS
+        </div>
+      </div>
+
+      <!-- STEP 1: IMAGE FIRST -->
+      <div id="editor-image-step" class="editor-layout">
+        <div class="editor-controls">
+          <div class="control-section">
+            <div class="section-kicker">01 / YOUR PHOTOGRAPH</div>
+            <h2>Choose your image.</h2>
+            <p class="small-copy">
+              Upload a photo or take one directly with your phone.
+            </p>
+
+            <label class="upload-area" for="photo-input">
+              <span class="upload-icon">↑</span>
+              <strong>Choose a photograph</strong>
+              <span>JPG, PNG, WEBP</span>
+              <input id="photo-input" type="file"
+                accept="image/*" capture="environment">
+            </label>
+          </div>
+
+          <div class="control-section">
+            <div class="section-kicker">02 / FRAME YOUR MOMENT</div>
+            <h2>Find the right crop.</h2>
+
+            <label class="field-label" for="zoom-control">
+              Zoom <span id="zoom-value">1.0×</span>
+            </label>
+            <input id="zoom-control" type="range"
+              min="1" max="3" step="0.05" value="1">
+
+            <p class="hint">
+              Drag the image to move it. Use the slider to zoom in.
+            </p>
+          </div>
+
+          <div class="control-section">
+            <div class="section-kicker">03 / STAMP DESIGN</div>
+            <h2>Choose your style.</h2>
+
+            <label class="field-label">Shape</label>
+            <div class="choice-row" id="shape-choices">
+              <button class="choice active" data-shape="perforated">
+                <span class="shape-icon perforated-icon"></span>
+                Classic
+              </button>
+              <button class="choice" data-shape="round">
+                <span class="shape-icon round-icon"></span>
+                Round
+              </button>
+              <button class="choice" data-shape="square">
+                <span class="shape-icon square-icon"></span>
+                Square
+              </button>
+              <button class="choice" data-shape="rounded">
+                <span class="shape-icon rounded-icon"></span>
+                Soft
+              </button>
+            </div>
+
+            <label class="field-label">Paper colour</label>
+            <div class="paper-choices" id="paper-choices">
+              <button class="paper-swatch active" data-paper="#f0e5cf"
+                style="--swatch:#f0e5cf" aria-label="Ivory"></button>
+              <button class="paper-swatch" data-paper="#ffffff"
+                style="--swatch:#ffffff" aria-label="White"></button>
+              <button class="paper-swatch" data-paper="#dce4d8"
+                style="--swatch:#dce4d8" aria-label="Sage"></button>
+              <button class="paper-swatch" data-paper="#e8d8d5"
+                style="--swatch:#e8d8d5" aria-label="Rose"></button>
+              <button class="paper-swatch" data-paper="#d9e1e9"
+                style="--swatch:#d9e1e9" aria-label="Blue"></button>
+              <button class="paper-swatch" data-paper="#292a28"
+                style="--swatch:#292a28" aria-label="Black"></button>
+            </div>
+
+            <label class="toggle-line">
+              <span>Black & white</span>
+              <input id="bw-toggle" type="checkbox">
+            </label>
+
+            <label class="toggle-line">
+              <span>Show small serial number</span>
+              <input id="serial-toggle" type="checkbox" checked>
+            </label>
+          </div>
+
+          <div class="control-section">
+            <div class="section-kicker">04 / MORE FROM THIS PHOTO</div>
+            <h2>Make a small series.</h2>
+            <p class="small-copy">
+              Choose another crop from the same photo to create
+              several different stamps.
+            </p>
+            <button id="add-crop-button" class="secondary-button" disabled>
+              ＋ Add this crop to series
+            </button>
+            <div id="pending-crops" class="pending-list"></div>
+          </div>
+        </div>
+
+        <div class="preview-column">
+          <div class="preview-topline">
+            <span>LIVE PREVIEW</span>
+            <span id="preview-shape-label">CLASSIC PERFORATION</span>
+          </div>
+
+          <div class="stamp-preview-stage">
+            <canvas id="stamp-preview" width="720" height="900"></canvas>
+            <div id="preview-placeholder" class="preview-placeholder">
+              <div class="placeholder-frame">✳</div>
+              <strong>Your stamp will appear here.</strong>
+              <span>Upload a photograph to begin.</span>
+            </div>
+          </div>
+
+          <div class="preview-caption">
+            <span>STMP STUDIO</span>
+            <span>01 — IMAGE EDITION</span>
+          </div>
+
+          <div class="editor-actions">
+            <button class="secondary-button" onclick="resetEditor()">
+              Reset
+            </button>
+            <button id="to-details-button" class="primary-button" disabled>
+              Continue to details →
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- STEP 2: DETAILS AFTER IMAGE -->
+      <div id="editor-details-step" class="details-layout hidden">
+        <div class="details-preview">
+          <div class="section-kicker">YOUR NEW STAMP</div>
+          <canvas id="details-preview" width="720" height="900"></canvas>
+          <p id="details-series-count" class="hint"></p>
+        </div>
+
+        <div class="details-form">
+          <div class="section-kicker">05 / THE STORY</div>
+          <h2>Give it a name.</h2>
+          <p class="small-copy">
+            The image is ready. Now add the details you want to remember.
+          </p>
+
+          <label class="field-label" for="stamp-title">Title *</label>
+          <input id="stamp-title" class="text-input"
+            placeholder="e.g. Summer in Italy" maxlength="70">
+
+          <div class="form-two-columns">
+            <div>
+              <label class="field-label" for="stamp-date">Date</label>
+              <input id="stamp-date" class="text-input" type="date">
+            </div>
+            <div>
+              <label class="field-label" for="stamp-country">Country code</label>
+              <input id="stamp-country" class="text-input"
+                placeholder="IT" maxlength="3">
+            </div>
+          </div>
+
+          <label class="field-label" for="stamp-category">Category</label>
+          <input id="stamp-category" class="text-input"
+            list="category-options" placeholder="e.g. Travel, Nature, Friends">
+          <datalist id="category-options">
+            <option value="Travel">
+            <option value="Architecture">
+            <option value="Nature">
+            <option value="Friends">
+            <option value="Everyday">
+            <option value="Art">
+            <option value="Food">
+          </datalist>
+
+          <label class="field-label" for="stamp-description">
+            Description
+          </label>
+          <textarea id="stamp-description" class="text-input"
+            rows="3" placeholder="A little note about this moment…"></textarea>
+
+          <div class="section-kicker location-kicker">06 / WHERE IT HAPPENED</div>
+          <label class="field-label" for="stamp-location">Location name</label>
+          <input id="stamp-location" class="text-input"
+            placeholder="e.g. Florence, Italy">
+
+          <div class="form-two-columns">
+            <div>
+              <label class="field-label" for="stamp-lat">Latitude</label>
+              <input id="stamp-lat" class="text-input"
+                type="number" step="any" placeholder="43.7696">
+            </div>
+            <div>
+              <label class="field-label" for="stamp-lng">Longitude</label>
+              <input id="stamp-lng" class="text-input"
+                type="number" step="any" placeholder="11.2558">
+            </div>
+          </div>
+
+          <button id="location-button" class="secondary-button full-width">
+            ◎ Use my current location
+          </button>
+
+          <div class="form-two-columns">
+            <div>
+              <label class="field-label" for="stamp-collection">
+                Collection
+              </label>
+              <input id="stamp-collection" class="text-input"
+                placeholder="e.g. Summer 2026">
+            </div>
+            <div>
+              <label class="field-label" for="stamp-visibility">
+                Visibility
+              </label>
+              <select id="stamp-visibility" class="text-input">
+                <option value="private">Private</option>
+                <option value="public">Public</option>
+              </select>
+            </div>
+          </div>
+
+          <p class="privacy-note">
+            Private and public are labels in your local archive for now.
+            This version does not publish stamps to the internet.
+          </p>
+
+          <div class="details-actions">
+            <button id="back-to-image-button" class="secondary-button">
+              ← Back to image
+            </button>
+            <button id="save-stamp-button" class="primary-button">
+              Save to collection →
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- MAP -->
+    <section id="page-map" class="page">
+      <div class="page-heading">
+        <div>
+          <div class="eyebrow">YOUR MEMORIES, ON THE MAP</div>
+          <h1>A world full<br><em>of moments.</em></h1>
+          <p class="intro">Every pin is a memory you collected.</p>
+        </div>
+      </div>
+
+      <div class="map-summary">
+        <span><strong id="map-stamp-count">0</strong> STAMPS ON THE MAP</span>
+        <span id="map-place-count">0 PLACES</span>
+      </div>
+      <div id="world-map"></div>
+      <div id="map-empty" class="map-empty">
+        Add a location to a stamp and it will appear here.
+      </div>
+    </section>
+  </main>
+
+  <!-- STAMP DETAIL MODAL -->
+  <div id="detail-modal" class="modal hidden">
+    <div class="modal-backdrop" onclick="closeDetail()"></div>
+    <div class="detail-panel">
+      <button class="modal-close" onclick="closeDetail()">×</button>
+      <div id="detail-content"></div>
+    </div>
+  </div>
+
+  <!-- SHARE MODAL -->
+  <div id="share-modal" class="modal hidden">
+    <div class="modal-backdrop" onclick="closeShare()"></div>
+    <div class="share-panel">
+      <button class="modal-close" onclick="closeShare()">×</button>
+      <div class="eyebrow">SHARE YOUR MOMENT</div>
+      <h2>Two ways to share.</h2>
+
+      <div class="share-options">
+        <button class="share-option active" data-export="clean">
+          <strong>01 — Clean Stamp</strong>
+          <span>Just the stamp. Transparent background.</span>
+        </button>
+        <button class="share-option" data-export="edition">
+          <strong>02 — Share Edition</strong>
+          <span>A complete graphic with title, date and location.</span>
+        </button>
+      </div>
+
+      <div class="share-preview-wrap">
+        <canvas id="share-preview" width="1080" height="1350"></canvas>
+      </div>
+
+      <div class="share-actions">
+        <button id="download-share-button" class="primary-button">
+          Download image ↓
+        </button>
+        <button id="native-share-button" class="secondary-button">
+          Share…
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <footer class="footer">
+    <span>STMP.</span>
+    <span>A PERSONAL DIGITAL STAMP COLLECTION</span>
+    <span>MADE OF MOMENTS</span>
+  </footer>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
